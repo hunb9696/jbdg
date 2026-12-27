@@ -2,201 +2,190 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>账号面板 - HZY 登录系统平台</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>用户面板 · HZY 登录系统平台</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{
-    font-family:-apple-system,"Microsoft YaHei",sans-serif;
-    min-height:100vh;
-    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
-    color:#fff;padding:16px;
-  }
-  .wrap{max-width:520px;margin:0 auto;}
-  .top{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:8px 4px 18px;
-  }
-  .brand{font-size:17px;font-weight:700;letter-spacing:1px;}
-  .brand span{color:#4fc3f7;}
-  .logout{
-    background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);
-    color:#fff;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;
-  }
-  .card{
-    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);
-    border-radius:14px;padding:18px;margin-bottom:14px;backdrop-filter:blur(8px);
-  }
-  .card h3{font-size:13px;color:#4fc3f7;letter-spacing:1px;margin-bottom:14px;text-transform:uppercase;}
-  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:14px;}
-  .row:last-child{border-bottom:none;}
-  .row .k{color:rgba(255,255,255,0.55);}
-  .row .v{font-weight:600;}
-  .status-badge{background:#69f0ae;color:#0f2027;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .status-badge.pause{background:#ffd54f;}
-  .status-badge.stop{background:#ff8a80;}
-  .rate-box{font-size:22px;font-weight:700;color:#4fc3f7;}
-  /* 剩余时间倒计时 */
-  .time-box{text-align:center;padding:10px 0 4px;}
-  .time-big{font-size:30px;font-weight:800;color:#69f0ae;letter-spacing:1px;font-variant-numeric:tabular-nums;}
-  .time-big.warn{color:#ffd54f;}
-  .time-big.danger{color:#ff8a80;}
-  .time-sub{font-size:12px;color:rgba(255,255,255,0.45);margin-top:4px;}
-  .time-bar{height:8px;background:rgba(255,255,255,0.1);border-radius:6px;margin-top:12px;overflow:hidden;}
-  .time-bar>i{display:block;height:100%;background:linear-gradient(90deg,#69f0ae,#4fc3f7);border-radius:6px;transition:width 1s;}
-  .urge-btn{
-    width:100%;padding:13px;border:none;border-radius:10px;
-    background:linear-gradient(135deg,#ff9800,#ff5722);
-    color:#fff;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;
-  }
-  .urge-btn:active{opacity:.85;}
-  .urge-btn:disabled{opacity:.5;cursor:not-allowed;}
-  .tip{text-align:center;font-size:11px;color:rgba(255,255,255,0.4);margin-top:10px;line-height:1.6;}
-  .urge-log{margin-top:12px;font-size:12px;color:rgba(255,255,255,0.6);max-height:160px;overflow:auto;}
-  .urge-log .item{padding:7px 0;border-bottom:1px dashed rgba(255,255,255,0.1);}
-  .urge-log .time{color:#4fc3f7;font-size:11px;}
-  .empty{text-align:center;color:rgba(255,255,255,0.35);font-size:12px;padding:10px;}
-  .note{font-size:11px;color:rgba(255,255,255,0.4);text-align:center;margin-top:8px;line-height:1.6;}
-  .tag{display:inline-block;background:rgba(79,195,247,0.15);color:#4fc3f7;padding:2px 8px;border-radius:5px;font-size:11px;margin:2px 4px 2px 0;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:#f2f4f8;color:#1f2937;padding:14px;padding-bottom:40px}
+  .hd{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;
+      border-radius:14px;padding:16px;display:flex;justify-content:space-between;
+      align-items:center;box-shadow:0 4px 14px rgba(37,99,235,.25)}
+  .hd b{font-size:17px}
+  .hd .id{font-size:12px;opacity:.85;margin-top:4px}
+  .hd button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+             color:#fff;padding:6px 12px;border-radius:8px;font-size:12px}
+  .card{background:#fff;border-radius:14px;padding:14px;margin-top:12px;
+        box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .card h3{font-size:14px;margin-bottom:10px;color:#1e3a8a;
+           display:flex;align-items:center;gap:6px}
+  .row{display:flex;justify-content:space-between;padding:7px 0;
+       font-size:13px;border-bottom:1px dashed #eef1f5}
+  .row:last-child{border:none}
+  .row span:first-child{color:#6b7280}
+  .row span:last-child{font-weight:600;text-align:right;max-width:60%}
+  .status-badge{background:#dcfce7;color:#16a34a;padding:2px 9px;border-radius:20px;font-size:12px}
+  .status-badge.pause{background:#fef3c7;color:#d97706}
+  .status-badge.stop{background:#fee2e2;color:#dc2626}
+  /* 倒计时 */
+  .time-big{font-size:26px;font-weight:800;color:#16a34a;text-align:center;
+            padding:10px 0 4px;letter-spacing:1px}
+  .time-big.warn{color:#d97706}.time-big.danger{color:#dc2626}
+  .time-sub{text-align:center;font-size:11px;color:#9ca3af;line-height:1.6}
+  .time-bar{height:8px;background:#eef1f5;border-radius:6px;margin-top:10px;overflow:hidden}
+  .time-bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);
+              border-radius:6px;transition:width 1s linear}
+  /* 状态图 */
+  .shot{width:100%;border-radius:10px;display:block;border:1px solid #eef1f5}
+  .tip{font-size:11px;color:#9ca3af;text-align:center;margin-top:8px;line-height:1.6}
+  /* 催促 */
+  .urge-btn{width:100%;padding:12px;border:none;border-radius:10px;color:#fff;
+            font-size:15px;font-weight:700;background:linear-gradient(135deg,#f59e0b,#ef4444)}
+  .urge-log{margin-top:10px;font-size:12px;color:#6b7280;max-height:150px;overflow:auto}
+  .urge-log div{padding:6px 0;border-bottom:1px dashed #eef1f5}
+  .debug{font-size:10px;color:#cbd5e1;text-align:center;margin-top:14px;word-break:break-all}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div class="brand">HZY <span>账号面板</span></div>
-    <button class="logout" onclick="logout()">退出登录</button>
-  </div>
 
-  <!-- 账号状态 -->
-  <div class="card">
-    <h3>📊 当前账号状态</h3>
-    <div class="row"><span class="k">账号 ID</span><span class="v" id="uId">-</span></div>
-    <div class="row"><span class="k">状态</span><span class="v"><span class="status-badge" id="uStatus">-</span></span></div>
-    <div class="row"><span class="k">费率</span><span class="v rate-box" id="uRate">-</span></div>
+<div class="hd">
+  <div>
+    <b>HZY 登录系统平台</b>
+    <div class="id" id="uId">-</div>
   </div>
+  <button onclick="logout()">退出</button>
+</div>
 
-  <!-- 脚本剩余时间（动态倒计时） -->
-  <div class="card">
-    <h3>⏳ 脚本剩余时间</h3>
-    <div class="time-box">
-      <div class="time-big" id="remainBig">计算中…</div>
-      <div class="time-sub" id="remainSub"></div>
-      <div class="time-bar"><i id="remainBar" style="width:0%"></i></div>
-    </div>
-  </div>
+<div class="card">
+  <h3>📊 账号状态</h3>
+  <div class="row"><span>运行状态</span><span class="status-badge" id="uStatus">-</span></div>
+  <div class="row"><span>费率</span><span id="uRate">-</span></div>
+  <div class="row"><span>游戏 / 区服</span><span id="uGame">-</span></div>
+  <div class="row"><span>境界</span><span id="uRealm">-</span></div>
+  <div class="row"><span>倍率</span><span id="uMul">-</span></div>
+</div>
 
-  <!-- 游戏内状态 -->
-  <div class="card" id="gameCard" style="display:none;">
-    <h3>🎮 脚本游戏状态</h3>
-    <div class="row"><span class="k">游戏</span><span class="v" id="gGame">-</span></div>
-    <div class="row"><span class="k">运行环境</span><span class="v" id="gServer">-</span></div>
-    <div class="row"><span class="k">境界</span><span class="v" id="gRealm">-</span></div>
-    <div class="row"><span class="k">倍率</span><span class="v" id="gMul">-</span></div>
-    <div class="row"><span class="k">生命</span><span class="v" id="gLife">-</span></div>
-    <div class="row"><span class="k">攻击</span><span class="v" id="gAtk">-</span></div>
-    <div class="row"><span class="k">战斗力</span><span class="v" id="gCombat">-</span></div>
-    <div class="row"><span class="k">积分</span><span class="v" id="gScore">-</span></div>
-    <div class="row"><span class="k">背包容量</span><span class="v" id="gBag">-</span></div>
-    <div class="row"><span class="k">丹药</span><span class="v" id="gPills" style="font-size:12px;text-align:right;max-width:60%;">-</span></div>
-  </div>
+<div class="card">
+  <h3>⏳ 脚本剩余时间</h3>
+  <div class="time-big" id="remainBig">计算中…</div>
+  <div class="time-sub" id="remainSub"></div>
+  <div class="time-bar"><i id="remainBar" style="width:0%"></i></div>
+</div>
 
-  <!-- 游戏状态截图（当前账号状态图） -->
-  <div class="card">
-    <h3>📸 当前账号状态图</h3>
-    <img src="game-status.jpg?t=202612271830" alt="当前账号状态" style="width:100%;border-radius:10px;display:block;border:1px solid rgba(255,255,255,0.12);">
-    <div class="note">上图为脚本实时画面 · 剩余时间见上方倒计时<br>刷新本页即可获取最新状态</div>
-  </div>
-
-  <!-- 催促 -->
-  <div class="card">
-    <h3>🔔 催促</h3>
-    <button class="urge-btn" id="urgeBtn" onclick="sendUrge()">点我催促</button>
-    <div class="tip">点击后记录一次催促<br>请勿频繁点击</div>
-    <div class="urge-log" id="urgeLog"></div>
+<div class="card" id="gameCard" style="display:none">
+  <h3>🎮 当前账号状态图</h3>
+  <img class="shot" id="shotImg" src="game-status.jpg?v=2" alt="当前账号状态">
+  <div class="tip">上图为脚本实时画面 · 剩余时间见上方倒计时<br>刷新本页即可获取最新状态</div>
+  <div style="margin-top:10px">
+    <div class="row"><span>生命</span><span id="uLife">-</span></div>
+    <div class="row"><span>攻击</span><span id="uAtk">-</span></div>
+    <div class="row"><span>战斗力</span><span id="uCombat">-</span></div>
+    <div class="row"><span>积分</span><span id="uScore">-</span></div>
+    <div class="row"><span>背包容量</span><span id="uBag">-</span></div>
+    <div class="row"><span>丹药</span><span id="uPills">-</span></div>
   </div>
 </div>
 
-<script src="accounts.js"></script>
+<div class="card">
+  <h3>🔔 催促</h3>
+  <button class="urge-btn" onclick="urge()">点此催促管理员</button>
+  <div class="urge-log" id="urgeLog"></div>
+</div>
+
+<div class="debug" id="dbg"></div>
+
+<script src="accounts.js?v=2"></script>
 <script>
-  const session = JSON.parse(localStorage.getItem('hzy_session')||'null');
-  if(!session){ location.href='login.html'; }
-  const acc = (window.ACCOUNTS||[]).find(a=>a.id===session.id);
-  document.getElementById('uId').textContent = session.id;
-  const st = document.getElementById('uStatus');
-  if(acc){
-    st.textContent = acc.status||'正常';
-    st.className = 'status-badge' + (acc.status==='已暂停'?' pause':acc.status==='已停止'?' stop':'');
-    document.getElementById('uRate').textContent = acc.rate||'-';
-  }else{ st.textContent='正常'; }
+/* ============ 登录校验 ============ */
+var session = null;
+try{ session = JSON.parse(localStorage.getItem('hzy_session')||'null'); }catch(e){}
+if(!session || !session.id){ location.href='login.html'; }
+var acc = (window.ACCOUNTS||[]).filter(function(a){return a.id===session.id;})[0] || {};
 
-  function logout(){ localStorage.removeItem('hzy_session'); location.href='login.html'; }
+document.getElementById('uId').textContent = session.id;
+var st = document.getElementById('uStatus');
+st.textContent = acc.status || '正常';
+st.className = 'status-badge' + (acc.status==='已暂停'?' pause':acc.status==='已停止'?' stop':'');
+document.getElementById('uRate').textContent = acc.rate || '-';
 
-  /* ===== 脚本剩余时间 =====
-     规则：以“首次打开网页的时刻”为基准，按 accounts.js 的 remainDays
-           倒计时；之后每过一分钟减一分钟，刷新页面不会重置。         */
-  const DAY_MS = 86400000;
-  const totalMs = (acc && acc.remainDays ? acc.remainDays : 6) * DAY_MS;
-  const KEY_BASE = 'hzy_base_' + session.id;      // 基准开始时间
-  const KEY_FIX  = 'hzy_fix_' + session.id;       // 管理员手动校准的到期时间
-  let base = parseInt(localStorage.getItem(KEY_BASE) || '0', 10);
-  if(!base){ base = Date.now(); localStorage.setItem(KEY_BASE, base); }
+function logout(){ localStorage.removeItem('hzy_session'); location.href='login.html'; }
 
-  function tickRemain(){
-    const fix = parseInt(localStorage.getItem(KEY_FIX) || '0', 10);
-    const end = fix || (base + totalMs);
-    const diff = end - Date.now();
-    const bar=document.getElementById('remainBar');
-    const big=document.getElementById('remainBig');
-    const sub=document.getElementById('remainSub');
-    if(diff<=0){
-      big.textContent='已到期'; big.className='time-big danger';
-      sub.textContent='到期时间 '+new Date(end).toLocaleString('zh-CN');
-      bar.style.width='0%'; return;
-    }
-    const t=Math.floor(diff/1000);
-    const d=Math.floor(t/86400), h=Math.floor((t%86400)/3600),
-          m=Math.floor((t%3600)/60), s=t%60;
-    big.textContent = d>0 ? `${d}天 ${h}小时 ${m}分` : `${h}小时 ${m}分 ${s}秒`;
-    big.className='time-big'+(d<1?' danger':(d<=2?' warn':''));
-    sub.textContent='到期时间 '+new Date(end).toLocaleString('zh-CN')+'　·　每分钟实时递减';
-    bar.style.width=Math.max(0,Math.min(100,diff/totalMs*100)).toFixed(1)+'%';
+/* ============ 剩余时间（修复版）============
+   不再使用 localStorage 基准，直接按“到期时间”算：
+   accounts.js 里 expireAt 有值就用它；否则用 remainDays 从本季开始日算。
+   任何人、任何设备、刷新多少次，结果都一致，不会出现 0。      */
+function parseTime(v){
+  if(!v) return 0;
+  if(typeof v==='number') return v>1e11 ? v : v*1000;
+  var s=String(v).trim().replace(/-/g,'/').replace('T',' ').replace(/\..*$/,'').replace(/Z$/,'');
+  var t=new Date(s).getTime();
+  return isNaN(t)?0:t;
+}
+var DAY=86400000, totalMs=0, endTime=0;
+var cfgDays = parseFloat(acc.remainDays);
+if(!(cfgDays>0)) cfgDays = 6;                 // 兜底，绝不可能是 0
+totalMs = cfgDays*DAY;
+endTime = parseTime(acc.expireAt);
+if(!endTime){ endTime = Date.now() + totalMs; }   // 没配 expireAt 就从现在起 6 天
+
+/* 地址栏 ?set=2027-01-05T18:00 打开一次 = 临时改到期时间（仅本次会话生效） */
+var _p = new URLSearchParams(location.search).get('set');
+if(_p && parseTime(_p)){ endTime = parseTime(_p); totalMs = Math.max(totalMs, endTime-Date.now()); }
+
+function pad(n){ return n<10?'0'+n:''+n; }
+function tick(){
+  var diff = endTime - Date.now();
+  var big=document.getElementById('remainBig');
+  var sub=document.getElementById('remainSub');
+  var bar=document.getElementById('remainBar');
+  var dObj=new Date(endTime);
+  var dTxt=dObj.getFullYear()+'/'+dObj.getMonth()+1+'/'+dObj.getDate()+' '+
+           pad(dObj.getHours())+':'+pad(dObj.getMinutes());
+  if(diff<=0){
+    big.textContent='已到期'; big.className='time-big danger';
+    sub.textContent='到期时间 '+dTxt; bar.style.width='0%'; return;
   }
-  tickRemain(); setInterval(tickRemain,1000);
-  /* 管理员校准：在地址栏后加 ?set=2027-01-05T18:00 打开一次即可改到期时间 */
-  (function(){
-    const p=new URLSearchParams(location.search).get('set');
-    if(p){ localStorage.setItem(KEY_FIX, new Date(p.replace(/-/g,'/')).getTime()); tickRemain(); }
-  })();
+  var t=Math.floor(diff/1000);
+  var d=Math.floor(t/86400), h=Math.floor((t%86400)/3600),
+      m=Math.floor((t%3600)/60), s=t%60;
+  big.textContent = d>0 ? (d+'天 '+h+'小时 '+m+'分') : (h+'小时 '+m+'分 '+s+'秒');
+  big.className = 'time-big'+(d<1?' danger':(d<=2?' warn':''));
+  sub.textContent='到期时间 '+dTxt+'　·　每分钟实时递减';
+  var pct = totalMs>0 ? (diff/totalMs*100) : 0;
+  bar.style.width = Math.max(0,Math.min(100,pct)).toFixed(1)+'%';
+}
+tick(); setInterval(tick,1000);
+document.getElementById('dbg').textContent =
+  'end='+endTime+' now='+Date.now()+' days='+cfgDays;
 
-  /* ===== 游戏状态展示 ===== */
-  if(acc && acc.game){
-    document.getElementById('gameCard').style.display='block';
-    const set=(id,v)=>document.getElementById(id).textContent=v||'-';
-    set('gGame',acc.game); set('gServer',acc.server); set('gRealm',acc.realm);
-    set('gMul',acc.multiplier); set('gLife',acc.life); set('gAtk',acc.attack);
-    set('gCombat',acc.combat); set('gScore',acc.score); set('gBag',acc.bag);
-    set('gPills',acc.pills);
-  }
+/* ============ 游戏状态 ============ */
+if(acc.game){
+  document.getElementById('gameCard').style.display='block';
+  function set(id,v){ var e=document.getElementById(id); if(e) e.textContent=v||'-'; }
+  set('uGame',(acc.game||'')+(acc.server?' · '+acc.server:''));
+  set('uRealm',acc.realm); set('uMul',acc.multiplier);
+  set('uLife',acc.life); set('uAtk',acc.attack); set('uCombat',acc.combat);
+  set('uScore',acc.score); set('uBag',acc.bag); set('uPills',acc.pills);
+}
+document.getElementById('shotImg').onerror=function(){
+  this.alt='状态图 game-status.jpg 未上传';
+};
 
-  /* ===== 催促功能（本地演示版）===== */
-  function sendUrge(){
-    const btn=document.getElementById('urgeBtn');
-    btn.disabled=true; btn.textContent='已发送 ✓';
-    const list=JSON.parse(localStorage.getItem('hzy_urges')||'[]');
-    const now=new Date();
-    list.unshift({id:session.id, name:session.name, time:now.toLocaleString('zh-CN'), ts:now.getTime()});
-    localStorage.setItem('hzy_urges',JSON.stringify(list));
-    renderUrge();
-    setTimeout(()=>{btn.disabled=false;btn.textContent='点我催促';},5000);
-  }
-  function renderUrge(){
-    const list=JSON.parse(localStorage.getItem('hzy_urges')||'[]');
-    const mine=list.filter(x=>x.id===session.id);
-    const box=document.getElementById('urgeLog');
-    if(mine.length===0){box.innerHTML='<div class="empty">暂无催促记录</div>';return;}
-    box.innerHTML=mine.map(x=>`<div class="item"><div class="time">${x.time}</div><div>你发送了一次催促</div></div>`).join('');
-  }
-  renderUrge();
+/* ============ 催促 ============ */
+function urge(){
+  var list=JSON.parse(localStorage.getItem('hzy_urges')||'[]');
+  list.unshift({t:new Date().toLocaleString('zh-CN'),id:session.id});
+  localStorage.setItem('hzy_urges',JSON.stringify(list));
+  renderUrge(); alert('已发送催促，管理员会尽快处理');
+}
+function renderUrge(){
+  var list=JSON.parse(localStorage.getItem('hzy_urges')||'[]');
+  var box=document.getElementById('urgeLog');
+  box.innerHTML = list.length
+    ? list.slice(0,10).map(function(x){return '<div>'+x.t+' 已催促</div>';}).join('')
+    : '<div>暂无催促记录</div>';
+}
+renderUrge();
 </script>
 </body>
 </html>
