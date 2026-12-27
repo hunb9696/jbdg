@@ -31,12 +31,12 @@ window.ACCOUNTS = [
     game: "吃丹修仙 / 绿洲启元",
     server: "Ace云手机",
     realm: "至尊初期",
-    multiplier: "1075805",
+    multiplier: "1164775",
     life: "无敌 1.33E+76",
     attack: "3596大数",
-    combat: "无敌 3.12E+76",
-    score: "141800",
-    bag: "18370/60000",
-    pills: "上阶倍率丹1516 / 倍率丹300 / 鸿蒙boss丹21"
+    combat: "无敌 2.47E+78",
+    score: "159600",
+    bag: "5210/60000",
+    pills: "上阶倍率丹200 / 倍率丹300 / 鸿蒙boss丹21"
   }
 ];
