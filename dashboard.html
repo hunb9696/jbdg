@@ -103,8 +103,8 @@
   <!-- 游戏状态截图（当前账号状态图） -->
   <div class="card">
     <h3>📸 当前账号状态图</h3>
-    <img src="game-status.jpg" alt="当前账号状态" style="width:100%;border-radius:10px;display:block;border:1px solid rgba(255,255,255,0.12);">
-    <div class="note">此为最新状态截图，管理员更新图片后，刷新本页即可看到最新状态</div>
+    <img src="game-status.jpg?t=202612271830" alt="当前账号状态" style="width:100%;border-radius:10px;display:block;border:1px solid rgba(255,255,255,0.12);">
+    <div class="note">上图为脚本实时画面 · 剩余时间见上方倒计时<br>刷新本页即可获取最新状态</div>
   </div>
 
   <!-- 催促 -->
@@ -131,19 +131,20 @@
 
   function logout(){ localStorage.removeItem('hzy_session'); location.href='login.html'; }
 
-  /* ===== 脚本剩余时间：动态倒计时 ===== */
+  /* ===== 脚本剩余时间 =====
+     规则：以“首次打开网页的时刻”为基准，按 accounts.js 的 remainDays
+           倒计时；之后每过一分钟减一分钟，刷新页面不会重置。         */
+  const DAY_MS = 86400000;
+  const totalMs = (acc && acc.remainDays ? acc.remainDays : 6) * DAY_MS;
+  const KEY_BASE = 'hzy_base_' + session.id;      // 基准开始时间
+  const KEY_FIX  = 'hzy_fix_' + session.id;       // 管理员手动校准的到期时间
+  let base = parseInt(localStorage.getItem(KEY_BASE) || '0', 10);
+  if(!base){ base = Date.now(); localStorage.setItem(KEY_BASE, base); }
+
   function tickRemain(){
-    if(!acc || !acc.startTime || !acc.totalHours){
-      document.getElementById('remainBig').textContent='未设置';
-      document.getElementById('remainSub').textContent='请管理员在 accounts.js 配置时长';
-      return;
-    }
-    const start=new Date(acc.startTime.replace(/-/g,'/')).getTime();
-    // 到期时间：优先用明确的 expireAt，否则用 startTime+totalHours
-    const end= acc.expireAt ? new Date(acc.expireAt.replace(/-/g,'/')).getTime()
-                            : start + acc.totalHours*3600*1000;
-    const now=Date.now();
-    let diff=end-now;
+    const fix = parseInt(localStorage.getItem(KEY_FIX) || '0', 10);
+    const end = fix || (base + totalMs);
+    const diff = end - Date.now();
     const bar=document.getElementById('remainBar');
     const big=document.getElementById('remainBig');
     const sub=document.getElementById('remainSub');
@@ -152,18 +153,20 @@
       sub.textContent='到期时间 '+new Date(end).toLocaleString('zh-CN');
       bar.style.width='0%'; return;
     }
-    const totalSec=Math.floor(diff/1000);
-    const d=Math.floor(totalSec/86400);
-    const h=Math.floor((totalSec%86400)/3600);
-    const m=Math.floor((totalSec%3600)/60);
-    const s=totalSec%60;
+    const t=Math.floor(diff/1000);
+    const d=Math.floor(t/86400), h=Math.floor((t%86400)/3600),
+          m=Math.floor((t%3600)/60), s=t%60;
     big.textContent = d>0 ? `${d}天 ${h}小时 ${m}分` : `${h}小时 ${m}分 ${s}秒`;
-    big.className = 'time-big' + (d<1?' danger':(d<=2?' warn':''));
-    sub.textContent='到期时间 '+new Date(end).toLocaleString('zh-CN');
-    const pct=Math.max(0,Math.min(100,(diff/(acc.totalHours*3600*1000))*100));
-    bar.style.width=pct.toFixed(1)+'%';
+    big.className='time-big'+(d<1?' danger':(d<=2?' warn':''));
+    sub.textContent='到期时间 '+new Date(end).toLocaleString('zh-CN')+'　·　每分钟实时递减';
+    bar.style.width=Math.max(0,Math.min(100,diff/totalMs*100)).toFixed(1)+'%';
   }
   tickRemain(); setInterval(tickRemain,1000);
+  /* 管理员校准：在地址栏后加 ?set=2027-01-05T18:00 打开一次即可改到期时间 */
+  (function(){
+    const p=new URLSearchParams(location.search).get('set');
+    if(p){ localStorage.setItem(KEY_FIX, new Date(p.replace(/-/g,'/')).getTime()); tickRemain(); }
+  })();
 
   /* ===== 游戏状态展示 ===== */
   if(acc && acc.game){
