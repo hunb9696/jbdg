@@ -133,7 +133,9 @@
       return;
     }
     const start=new Date(acc.startTime.replace(/-/g,'/')).getTime();
-    const end=start + acc.totalHours*3600*1000;
+    // 到期时间：优先用明确的 expireAt，否则用 startTime+totalHours
+    const end= acc.expireAt ? new Date(acc.expireAt.replace(/-/g,'/')).getTime()
+                            : start + acc.totalHours*3600*1000;
     const now=Date.now();
     let diff=end-now;
     const bar=document.getElementById('remainBar');
