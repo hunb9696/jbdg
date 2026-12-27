@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>账号面板 - HZY 登录系统平台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:-apple-system,"Microsoft YaHei",sans-serif;
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:#fff;padding:16px;
+  }
+  .wrap{max-width:520px;margin:0 auto;}
+  .top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 4px 18px;
+  }
+  .brand{font-size:17px;font-weight:700;letter-spacing:1px;}
+  .brand span{color:#4fc3f7;}
+  .logout{
+    background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);
+    color:#fff;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;
+  }
+  .card{
+    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);
+    border-radius:14px;padding:18px;margin-bottom:14px;backdrop-filter:blur(8px);
+  }
+  .card h3{font-size:13px;color:#4fc3f7;letter-spacing:1px;margin-bottom:14px;text-transform:uppercase;}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:14px;}
+  .row:last-child{border-bottom:none;}
+  .row .k{color:rgba(255,255,255,0.55);}
+  .row .v{font-weight:600;}
+  .status-badge{background:#69f0ae;color:#0f2027;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
+  .status-badge.pause{background:#ffd54f;}
+  .status-badge.stop{background:#ff8a80;}
+  .rate-box{font-size:22px;font-weight:700;color:#4fc3f7;}
+  .urge-btn{
+    width:100%;padding:13px;border:none;border-radius:10px;
+    background:linear-gradient(135deg,#ff9800,#ff5722);
+    color:#fff;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;
+  }
+  .urge-btn:active{opacity:.85;}
+  .urge-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .tip{text-align:center;font-size:11px;color:rgba(255,255,255,0.4);margin-top:10px;line-height:1.6;}
+  .urge-log{margin-top:12px;font-size:12px;color:rgba(255,255,255,0.6);max-height:160px;overflow:auto;}
+  .urge-log .item{padding:7px 0;border-bottom:1px dashed rgba(255,255,255,0.1);}
+  .urge-log .time{color:#4fc3f7;font-size:11px;}
+  .empty{text-align:center;color:rgba(255,255,255,0.35);font-size:12px;padding:10px;}
+  .note{font-size:11px;color:rgba(255,255,255,0.4);text-align:center;margin-top:8px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">HZY <span>账号面板</span></div>
+    <button class="logout" onclick="logout()">退出登录</button>
+  </div>
+
+  <!-- 账号状态 -->
+  <div class="card">
+    <h3>📊 当前账号状态</h3>
+    <div class="row"><span class="k">账号 ID</span><span class="v" id="uId">-</span></div>
+    <div class="row"><span class="k">状态</span><span class="v"><span class="status-badge" id="uStatus">-</span></span></div>
+    <div class="row"><span class="k">费率</span><span class="v rate-box" id="uRate">-</span></div>
+  </div>
+
+  <!-- 催促 -->
+  <div class="card">
+    <h3>🔔 催促管理员</h3>
+    <button class="urge-btn" id="urgeBtn" onclick="sendUrge()">点我催促</button>
+    <div class="tip">点击后管理员端会收到你的催促信息<br>请勿频繁点击</div>
+    <div class="urge-log" id="urgeLog"></div>
+    <div class="note">当前为本地演示模式<br>接入云端数据库后可实现跨地区互传</div>
+  </div>
+</div>
+
+<script src="accounts.js"></script>
+<script>
+  // 登录校验
+  const session = JSON.parse(localStorage.getItem('hzy_session')||'null');
+  if(!session){ location.href='login.html'; }
+  // 从账号表拿最新状态/费率
+  const acc = (window.ACCOUNTS||[]).find(a=>a.id===session.id);
+  document.getElementById('uId').textContent = session.id;
+  const st = document.getElementById('uStatus');
+  if(acc){
+    st.textContent = acc.status||'正常';
+    st.className = 'status-badge' + (acc.status==='已暂停'?' pause':acc.status==='已停止'?' stop':'');
+    document.getElementById('uRate').textContent = acc.rate||'-';
+  }else{
+    st.textContent='正常';
+  }
+
+  function logout(){ localStorage.removeItem('hzy_session'); location.href='login.html'; }
+
+  // ===== 催促功能（本地演示版）=====
+  function sendUrge(){
+    const btn=document.getElementById('urgeBtn');
+    btn.disabled=true; btn.textContent='已发送 ✓';
+    const list=JSON.parse(localStorage.getItem('hzy_urges')||'[]');
+    const now=new Date();
+    list.unshift({id:session.id, name:session.name, time:now.toLocaleString('zh-CN'), ts:now.getTime()});
+    localStorage.setItem('hzy_urges',JSON.stringify(list));
+    renderUrge();
+    setTimeout(()=>{btn.disabled=false;btn.textContent='点我催促';},5000);
+  }
+  function renderUrge(){
+    const list=JSON.parse(localStorage.getItem('hzy_urges')||'[]');
+    const mine=list.filter(x=>x.id===session.id);
+    const box=document.getElementById('urgeLog');
+    if(mine.length===0){box.innerHTML='<div class="empty">暂无催促记录</div>';return;}
+    box.innerHTML=mine.map(x=>`<div class="item"><div class="time">${x.time}</div><div>你发送了一次催促</div></div>`).join('');
+  }
+  renderUrge();
+</script>
+</body>
+</html>

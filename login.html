@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HZY 登录系统平台</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    padding: 20px;
+  }
+  .card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 380px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .brand {
+    text-align: center;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .brand span { color: #4fc3f7; }
+  .sub {
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+  .tabs {
+    display: flex;
+    margin-bottom: 20px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all .2s;
+  }
+  .tab.active {
+    background: #4fc3f7;
+    color: #0f2027;
+    font-weight: 600;
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.25);
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  .field input:focus { border-color: #4fc3f7; }
+  .btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    background: #4fc3f7;
+    color: #0f2027;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .btn:active { opacity: .85; }
+  .msg {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 14px;
+    min-height: 18px;
+  }
+  .msg.err { color: #ff8a80; }
+  .msg.ok { color: #69f0ae; }
+  .note {
+    text-align: center;
+    color: rgba(255,255,255,0.35);
+    font-size: 11px;
+    margin-top: 18px;
+    line-height: 1.6;
+  }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">HZY <span>登录系统平台</span></div>
+    <div class="sub">HZY LOGIN PLATFORM</div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('login')">登录</div>
+      <div class="tab" onclick="switchTab('register')">注册</div>
+    </div>
+
+    <!-- 登录表单 -->
+    <div id="loginBox">
+      <div class="field">
+        <label>账号 ID</label>
+        <input id="loginId" placeholder="请输入账号ID" autocomplete="username">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input id="loginPw" type="password" placeholder="请输入密码" autocomplete="current-password">
+      </div>
+      <button class="btn" onclick="doLogin()">登 录</button>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+
+    <!-- 注册表单（关闭） -->
+    <div id="registerBox" class="hide">
+      <div class="msg err" style="margin-top:0;margin-bottom:16px;">
+        注册功能已关闭<br>账号仅由管理员在后台添加
+      </div>
+      <div class="field">
+        <label>账号 ID</label>
+        <input disabled placeholder="不可注册">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input disabled type="password" placeholder="不可注册">
+      </div>
+      <button class="btn" disabled style="opacity:.4;cursor:not-allowed;">注册已关闭</button>
+    </div>
+
+    <div class="note">账号由管理员统一分配<br>如需账号请联系管理员</div>
+  </div>
+
+  <!-- 账号数据：管理员在这里添加账号（ID + 密码） -->
+  <script src="accounts.js"></script>
+  <script>
+    function switchTab(t){
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      if(t==='login'){
+        document.querySelector('.tab').classList.add('active');
+        loginBox.classList.remove('hide');
+        registerBox.classList.add('hide');
+      }else{
+        document.querySelectorAll('.tab')[1].classList.add('active');
+        registerBox.classList.remove('hide');
+        loginBox.classList.add('hide');
+      }
+    }
+
+    function doLogin(){
+      const id = document.getElementById('loginId').value.trim();
+      const pw = document.getElementById('loginPw').value;
+      const msg = document.getElementById('loginMsg');
+      msg.className='msg';
+      if(!id||!pw){ msg.textContent='请输入账号和密码'; msg.classList.add('err'); return; }
+      // 从 accounts.js 里的 ACCOUNTS 校验
+      const acc = (window.ACCOUNTS||[]).find(a=>a.id===id && a.pw===pw);
+      if(acc){
+        // 记录当前登录态
+        localStorage.setItem('hzy_session', JSON.stringify({id:acc.id, name:acc.name||acc.id}));
+        msg.textContent='登录成功，正在跳转...'; msg.classList.add('ok');
+        setTimeout(()=>{ location.href='dashboard.html'; }, 600);
+      }else{
+        msg.textContent='账号或密码错误'; msg.classList.add('err');
+      }
+    }
+
+    // 回车登录
+    document.getElementById('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+    // 已登录直接进面板
+    if(localStorage.getItem('hzy_session')){ /* 保留，可按需自动跳转 */ }
+  </script>
+</body>
+</html>

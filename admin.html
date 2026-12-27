@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理员端 - HZY</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:-apple-system,"Microsoft YaHei",sans-serif;min-height:100vh;background:#0d1117;color:#e6edf3;padding:16px;}
+  .wrap{max-width:640px;margin:0 auto;}
+  .brand{font-size:18px;font-weight:700;letter-spacing:1px;margin-bottom:4px;}
+  .brand span{color:#4fc3f7;}
+  .sub{font-size:11px;color:#768390;margin-bottom:16px;}
+  .card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin-bottom:14px;}
+  .card h3{font-size:13px;color:#4fc3f7;letter-spacing:1px;margin-bottom:12px;}
+  .stat{display:flex;gap:10px;margin-bottom:14px;}
+  .stat .box{flex:1;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:12px;text-align:center;}
+  .stat .num{font-size:22px;font-weight:700;color:#ff9800;}
+  .stat .lbl{font-size:11px;color:#768390;margin-top:4px;}
+  .item{padding:11px 0;border-bottom:1px solid #21262d;font-size:13px;}
+  .item:last-child{border-bottom:none;}
+  .item .time{color:#4fc3f7;font-size:11px;margin-bottom:3px;}
+  .item .who{font-weight:600;}
+  .empty{text-align:center;color:#768390;font-size:13px;padding:20px;}
+  .btn{padding:8px 14px;border:none;border-radius:6px;background:#21262d;color:#e6edf3;font-size:12px;cursor:pointer;border:1px solid #30363d;}
+  .btn.red{background:#3d1418;color:#ff8a80;border-color:#5c1f26;}
+  .row-between{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .note{font-size:11px;color:#768390;text-align:center;line-height:1.6;margin-top:8px;}
+  .lock{text-align:center;padding:40px 20px;}
+  .lock input{padding:9px 12px;border-radius:6px;border:1px solid #30363d;background:#0d1117;color:#fff;width:200px;font-size:14px;margin:10px 0;}
+  .lock button{padding:9px 20px;border:none;border-radius:6px;background:#4fc3f7;color:#0f2027;font-weight:600;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">HZY <span>管理员端</span></div>
+  <div class="sub">ADMIN PANEL · 催促信息接收</div>
+
+  <!-- 简单管理密码锁 -->
+  <div id="lockBox" class="card lock">
+    <h3 style="text-align:left;">🔒 管理员验证</h3>
+    <div style="font-size:12px;color:#768390;margin-bottom:6px;">请输入管理密码</div>
+    <input id="adminPw" type="password" placeholder="管理密码">
+    <br>
+    <button onclick="unlock()">进入</button>
+    <div id="lockMsg" style="color:#ff8a80;font-size:12px;margin-top:8px;"></div>
+    <div class="note" style="margin-top:16px;">默认管理密码：admin888<br>（可在 admin.html 代码里修改）</div>
+  </div>
+
+  <!-- 催促列表 -->
+  <div id="adminBox" class="card hide" style="display:none;">
+    <div class="row-between">
+      <h3 style="margin:0;">🔔 用户催促信息</h3>
+      <button class="btn red" onclick="clearAll()">清空全部</button>
+    </div>
+    <div class="stat">
+      <div class="box"><div class="num" id="totalNum">0</div><div class="lbl">总催促次数</div></div>
+      <div class="box"><div class="num" id="userNum">0</div><div class="lbl">涉及账号数</div></div>
+    </div>
+    <div id="urgeList"></div>
+    <div class="note">当前为本地演示模式，只显示本设备数据<br>接入云端数据库后，可实时接收各地用户催促</div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_PW = "admin888"; // ← 管理员密码，可自行修改
+
+  function unlock(){
+    const pw=document.getElementById('adminPw').value;
+    if(pw===ADMIN_PW){
+      document.getElementById('lockBox').style.display='none';
+      document.getElementById('adminBox').style.display='block';
+      render();
+    }else{
+      document.getElementById('lockMsg').textContent='密码错误';
+    }
+  }
+  document.getElementById('adminPw').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
+
+  function render(){
+    const list=JSON.parse(localStorage.getItem('hzy_urges')||'[]');
+    document.getElementById('totalNum').textContent=list.length;
+    const users=new Set(list.map(x=>x.id));
+    document.getElementById('userNum').textContent=users.size;
+    const box=document.getElementById('urgeList');
+    if(list.length===0){box.innerHTML='<div class="empty">暂无催促信息</div>';return;}
+    box.innerHTML=list.map(x=>`<div class="item"><div class="time">${x.time}</div><div class="who">${x.name||x.id}</div><div style="color:#768390;font-size:12px;">发送了一次催促</div></div>`).join('');
+  }
+  function clearAll(){
+    if(confirm('确定清空全部催促信息？')){ localStorage.removeItem('hzy_urges'); render(); }
+  }
+</script>
+</body>
+</html>
