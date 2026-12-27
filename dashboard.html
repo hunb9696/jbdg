@@ -36,6 +36,14 @@
   .status-badge.pause{background:#ffd54f;}
   .status-badge.stop{background:#ff8a80;}
   .rate-box{font-size:22px;font-weight:700;color:#4fc3f7;}
+  /* 剩余时间倒计时 */
+  .time-box{text-align:center;padding:10px 0 4px;}
+  .time-big{font-size:30px;font-weight:800;color:#69f0ae;letter-spacing:1px;font-variant-numeric:tabular-nums;}
+  .time-big.warn{color:#ffd54f;}
+  .time-big.danger{color:#ff8a80;}
+  .time-sub{font-size:12px;color:rgba(255,255,255,0.45);margin-top:4px;}
+  .time-bar{height:8px;background:rgba(255,255,255,0.1);border-radius:6px;margin-top:12px;overflow:hidden;}
+  .time-bar>i{display:block;height:100%;background:linear-gradient(90deg,#69f0ae,#4fc3f7);border-radius:6px;transition:width 1s;}
   .urge-btn{
     width:100%;padding:13px;border:none;border-radius:10px;
     background:linear-gradient(135deg,#ff9800,#ff5722);
@@ -49,6 +57,7 @@
   .urge-log .time{color:#4fc3f7;font-size:11px;}
   .empty{text-align:center;color:rgba(255,255,255,0.35);font-size:12px;padding:10px;}
   .note{font-size:11px;color:rgba(255,255,255,0.4);text-align:center;margin-top:8px;line-height:1.6;}
+  .tag{display:inline-block;background:rgba(79,195,247,0.15);color:#4fc3f7;padding:2px 8px;border-radius:5px;font-size:11px;margin:2px 4px 2px 0;}
 </style>
 </head>
 <body>
@@ -66,6 +75,31 @@
     <div class="row"><span class="k">费率</span><span class="v rate-box" id="uRate">-</span></div>
   </div>
 
+  <!-- 脚本剩余时间（动态倒计时） -->
+  <div class="card">
+    <h3>⏳ 脚本剩余时间</h3>
+    <div class="time-box">
+      <div class="time-big" id="remainBig">计算中…</div>
+      <div class="time-sub" id="remainSub"></div>
+      <div class="time-bar"><i id="remainBar" style="width:0%"></i></div>
+    </div>
+  </div>
+
+  <!-- 游戏内状态 -->
+  <div class="card" id="gameCard" style="display:none;">
+    <h3>🎮 脚本游戏状态</h3>
+    <div class="row"><span class="k">游戏</span><span class="v" id="gGame">-</span></div>
+    <div class="row"><span class="k">运行环境</span><span class="v" id="gServer">-</span></div>
+    <div class="row"><span class="k">境界</span><span class="v" id="gRealm">-</span></div>
+    <div class="row"><span class="k">倍率</span><span class="v" id="gMul">-</span></div>
+    <div class="row"><span class="k">生命</span><span class="v" id="gLife">-</span></div>
+    <div class="row"><span class="k">攻击</span><span class="v" id="gAtk">-</span></div>
+    <div class="row"><span class="k">战斗力</span><span class="v" id="gCombat">-</span></div>
+    <div class="row"><span class="k">积分</span><span class="v" id="gScore">-</span></div>
+    <div class="row"><span class="k">背包容量</span><span class="v" id="gBag">-</span></div>
+    <div class="row"><span class="k">丹药</span><span class="v" id="gPills" style="font-size:12px;text-align:right;max-width:60%;">-</span></div>
+  </div>
+
   <!-- 催促 -->
   <div class="card">
     <h3>🔔 催促管理员</h3>
@@ -78,10 +112,8 @@
 
 <script src="accounts.js"></script>
 <script>
-  // 登录校验
   const session = JSON.parse(localStorage.getItem('hzy_session')||'null');
   if(!session){ location.href='login.html'; }
-  // 从账号表拿最新状态/费率
   const acc = (window.ACCOUNTS||[]).find(a=>a.id===session.id);
   document.getElementById('uId').textContent = session.id;
   const st = document.getElementById('uStatus');
@@ -89,13 +121,53 @@
     st.textContent = acc.status||'正常';
     st.className = 'status-badge' + (acc.status==='已暂停'?' pause':acc.status==='已停止'?' stop':'');
     document.getElementById('uRate').textContent = acc.rate||'-';
-  }else{
-    st.textContent='正常';
-  }
+  }else{ st.textContent='正常'; }
 
   function logout(){ localStorage.removeItem('hzy_session'); location.href='login.html'; }
 
-  // ===== 催促功能（本地演示版）=====
+  /* ===== 脚本剩余时间：动态倒计时 ===== */
+  function tickRemain(){
+    if(!acc || !acc.startTime || !acc.totalHours){
+      document.getElementById('remainBig').textContent='未设置';
+      document.getElementById('remainSub').textContent='请管理员在 accounts.js 配置时长';
+      return;
+    }
+    const start=new Date(acc.startTime.replace(/-/g,'/')).getTime();
+    const end=start + acc.totalHours*3600*1000;
+    const now=Date.now();
+    let diff=end-now;
+    const bar=document.getElementById('remainBar');
+    const big=document.getElementById('remainBig');
+    const sub=document.getElementById('remainSub');
+    if(diff<=0){
+      big.textContent='已到期'; big.className='time-big danger';
+      sub.textContent='到期时间 '+new Date(end).toLocaleString('zh-CN');
+      bar.style.width='0%'; return;
+    }
+    const totalSec=Math.floor(diff/1000);
+    const d=Math.floor(totalSec/86400);
+    const h=Math.floor((totalSec%86400)/3600);
+    const m=Math.floor((totalSec%3600)/60);
+    const s=totalSec%60;
+    big.textContent = d>0 ? `${d}天 ${h}小时 ${m}分` : `${h}小时 ${m}分 ${s}秒`;
+    big.className = 'time-big' + (d<1?' danger':(d<=2?' warn':''));
+    sub.textContent='到期时间 '+new Date(end).toLocaleString('zh-CN');
+    const pct=Math.max(0,Math.min(100,(diff/(acc.totalHours*3600*1000))*100));
+    bar.style.width=pct.toFixed(1)+'%';
+  }
+  tickRemain(); setInterval(tickRemain,1000);
+
+  /* ===== 游戏状态展示 ===== */
+  if(acc && acc.game){
+    document.getElementById('gameCard').style.display='block';
+    const set=(id,v)=>document.getElementById(id).textContent=v||'-';
+    set('gGame',acc.game); set('gServer',acc.server); set('gRealm',acc.realm);
+    set('gMul',acc.multiplier); set('gLife',acc.life); set('gAtk',acc.attack);
+    set('gCombat',acc.combat); set('gScore',acc.score); set('gBag',acc.bag);
+    set('gPills',acc.pills);
+  }
+
+  /* ===== 催促功能（本地演示版）===== */
   function sendUrge(){
     const btn=document.getElementById('urgeBtn');
     btn.disabled=true; btn.textContent='已发送 ✓';
