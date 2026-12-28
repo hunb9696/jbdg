@@ -24,7 +24,7 @@ window.ACCOUNTS = [
     rate: "待设置",
 
     expireAt: "2027-01-02T18:05:00",   // 剩余 5 天 6 小时（12-28 12:05 起算）
-    remainDays: 6,
+    remainDays: 5,
 
     game: "吃丹修仙 / 绿洲启元",
     server: "Ace云手机",
