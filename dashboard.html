@@ -94,7 +94,10 @@
 
 <div class="debug" id="dbg"></div>
 
-<script src="accounts.js?v=2"></script>
+<script>
+/* 动态加载 accounts.js，带时间戳彻底防缓存：每次打开都拿最新数据 */
+document.write('<script src="accounts.js?t=' + Date.now() + '"><\/script>');
+</script>
 <script>
 /* ============ 登录校验 ============ */
 var session = null;
