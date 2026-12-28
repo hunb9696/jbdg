@@ -74,7 +74,7 @@
 
 <div class="card" id="gameCard" style="display:none">
   <h3>🎮 当前账号状态图</h3>
-  <img class="shot" id="shotImg" src="game-status.jpg?v=2" alt="当前账号状态">
+  <img class="shot" id="shotImg" id="shotImg" src="game-status.jpg" alt="当前账号状态">
   <div class="tip">上图为脚本实时画面 · 剩余时间见上方倒计时<br>刷新本页即可获取最新状态</div>
   <div style="margin-top:10px">
     <div class="row"><span>生命</span><span id="uLife">-</span></div>
@@ -101,6 +101,15 @@ var session = null;
 try{ session = JSON.parse(localStorage.getItem('hzy_session')||'null'); }catch(e){}
 if(!session || !session.id){ location.href='login.html'; }
 var acc = (window.ACCOUNTS||[]).filter(function(a){return a.id===session.id;})[0] || {};
+/* 状态图：优先「账号ID.jpg」，不存在则回退 game-status.jpg */
+(function(){
+  var img=document.getElementById('shotImg'); if(!img||!acc.id) return;
+  var own=encodeURIComponent(acc.id)+'.jpg';
+  var t=new Image();
+  t.onload=function(){ img.src=own+'?v='+Date.now(); };
+  t.onerror=function(){ img.src='game-status.jpg'; };
+  t.src=own;
+})();
 
 document.getElementById('uId').textContent = session.id;
 var st = document.getElementById('uStatus');
@@ -168,7 +177,7 @@ if(acc.game){
   set('uScore',acc.score); set('uBag',acc.bag); set('uPills',acc.pills);
 }
 document.getElementById('shotImg').onerror=function(){
-  this.alt='状态图 game-status.jpg 未上传';
+  this.src='game-status.jpg'; this.alt='状态图未上传';
 };
 
 /* ============ 催促 ============ */
