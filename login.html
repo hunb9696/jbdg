@@ -2,197 +2,155 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HZY 登录系统平台</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body {
-    font-family: -apple-system, "Microsoft YaHei", sans-serif;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-    padding: 20px;
+  :root{
+    --cap: 999px;              /* 胶囊圆角 */
+    --glass: rgba(255,255,255,0.08);
+    --glass-2: rgba(255,255,255,0.14);
+    --stroke: rgba(255,255,255,0.18);
+    --cyan: #38e1ff;
+    --blue: #4f8cff;
+    --txt: #eaf6ff;
+    --txt-dim: rgba(234,246,255,0.55);
+    --ease: cubic-bezier(.22,.68,.36,1);   /* 丝滑主曲线 */
+    --ease-spring: cubic-bezier(.34,1.56,.64,1);
   }
-  .card {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 16px;
-    padding: 32px 24px;
-    width: 100%;
-    max-width: 380px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:20px;color:var(--txt);overflow:hidden;
+    background:linear-gradient(135deg,#070d1b,#0d1b2a,#0a1929);
   }
-  .brand {
-    text-align: center;
-    color: #fff;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin-bottom: 6px;
+  /* 动态极光背景 */
+  .aurora{position:fixed;inset:0;z-index:0;overflow:hidden;}
+  .aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 14s var(--ease) infinite alternate;}
+  .aurora i:nth-child(1){width:44vw;height:44vw;background:#1e6bff;top:-8%;left:-10%;}
+  .aurora i:nth-child(2){width:38vw;height:38vw;background:#00d4ff;bottom:-10%;right:-8%;animation-delay:-4s;}
+  .aurora i:nth-child(3){width:30vw;height:30vw;background:#6a5cff;top:40%;left:50%;animation-delay:-8s;}
+  @keyframes float{0%{transform:translate(0,0) scale(1);}100%{transform:translate(6%,-5%) scale(1.15);}}
+  /* 网格线 */
+  .grid{position:fixed;inset:0;z-index:0;opacity:.08;
+    background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);
+    background-size:38px 38px;mask-image:radial-gradient(circle at center,#000 30%,transparent 75%);}
+
+  .wrap{position:relative;z-index:2;width:100%;max-width:400px;animation:rise .9s var(--ease) both;}
+  @keyframes rise{from{opacity:0;transform:translateY(28px) scale(.97);}to{opacity:1;transform:none;}}
+
+  /* 顶部品牌胶囊 */
+  .brand-cap{
+    display:flex;align-items:center;gap:12px;
+    background:var(--glass);border:1px solid var(--stroke);border-radius:var(--cap);
+    padding:12px 20px;margin-bottom:18px;backdrop-filter:blur(14px);
+    box-shadow:0 8px 30px rgba(0,0,0,.35);
   }
-  .brand span { color: #4fc3f7; }
-  .sub {
-    text-align: center;
-    color: rgba(255,255,255,0.5);
-    font-size: 12px;
-    margin-bottom: 24px;
-    letter-spacing: 1px;
+  .logo{width:38px;height:38px;border-radius:50%;flex:none;
+    background:conic-gradient(from 0deg,var(--cyan),var(--blue),var(--cyan));
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#04121f;font-size:15px;
+    animation:spin 6s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .brand-txt b{font-size:18px;letter-spacing:1.5px;display:block;line-height:1.1;}
+  .brand-txt b span{color:var(--cyan);}
+  .brand-txt small{font-size:11px;color:var(--txt-dim);letter-spacing:1px;}
+
+  /* 主卡片 */
+  .card{
+    background:var(--glass);border:1px solid var(--stroke);border-radius:30px;
+    padding:26px 22px;backdrop-filter:blur(18px);box-shadow:0 12px 40px rgba(0,0,0,.4);
   }
-  .tabs {
-    display: flex;
-    margin-bottom: 20px;
-    background: rgba(0,0,0,0.2);
-    border-radius: 8px;
-    padding: 3px;
+  .title{font-size:15px;color:var(--txt-dim);letter-spacing:2px;margin-bottom:18px;text-align:center;}
+  .field{margin-bottom:14px;}
+  .field label{font-size:12px;color:var(--txt-dim);margin-left:16px;letter-spacing:1px;}
+  /* 胶囊输入框 */
+  .cap-input{
+    margin-top:6px;width:100%;height:52px;border-radius:var(--cap);
+    background:rgba(0,0,0,.25);border:1px solid var(--stroke);
+    color:var(--txt);font-size:15px;padding:0 20px;outline:none;
+    transition:border-color .35s var(--ease),box-shadow .35s var(--ease),background .35s var(--ease);
   }
-  .tab {
-    flex: 1;
-    text-align: center;
-    padding: 8px;
-    color: rgba(255,255,255,0.5);
-    font-size: 14px;
-    cursor: pointer;
-    border-radius: 6px;
-    transition: all .2s;
+  .cap-input::placeholder{color:rgba(234,246,255,.35);}
+  .cap-input:focus{border-color:var(--cyan);background:rgba(0,0,0,.35);box-shadow:0 0 0 4px rgba(56,225,255,.14),0 0 18px rgba(56,225,255,.25);}
+
+  /* 胶囊按钮 + 受力按压 */
+  .btn{
+    width:100%;height:52px;border-radius:var(--cap);border:none;margin-top:8px;
+    font-size:16px;font-weight:700;letter-spacing:2px;color:#04121f;cursor:pointer;
+    background:linear-gradient(120deg,var(--cyan),var(--blue));
+    box-shadow:0 8px 24px rgba(56,225,255,.35);
+    transition:transform .25s var(--ease-spring),box-shadow .3s var(--ease),filter .3s;
+    position:relative;overflow:hidden;
   }
-  .tab.active {
-    background: #4fc3f7;
-    color: #0f2027;
-    font-weight: 600;
-  }
-  .field { margin-bottom: 14px; }
-  .field label {
-    display: block;
-    color: rgba(255,255,255,0.7);
-    font-size: 13px;
-    margin-bottom: 6px;
-  }
-  .field input {
-    width: 100%;
-    padding: 11px 13px;
-    border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(0,0,0,0.25);
-    color: #fff;
-    font-size: 14px;
-    outline: none;
-  }
-  .field input:focus { border-color: #4fc3f7; }
-  .btn {
-    width: 100%;
-    padding: 11px;
-    border: none;
-    border-radius: 8px;
-    background: #4fc3f7;
-    color: #0f2027;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 6px;
-  }
-  .btn:active { opacity: .85; }
-  .msg {
-    text-align: center;
-    font-size: 13px;
-    margin-top: 14px;
-    min-height: 18px;
-  }
-  .msg.err { color: #ff8a80; }
-  .msg.ok { color: #69f0ae; }
-  .note {
-    text-align: center;
-    color: rgba(255,255,255,0.35);
-    font-size: 11px;
-    margin-top: 18px;
-    line-height: 1.6;
-  }
-  .hide { display: none; }
+  .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);
+    transform:translateX(-120%);transition:transform .7s var(--ease);}
+  .btn:hover::after{transform:translateX(120%);}
+  .btn:active{transform:scale(.95);box-shadow:0 3px 10px rgba(56,225,255,.25);filter:brightness(1.05);}
+
+  .msg{margin-top:14px;text-align:center;font-size:13px;min-height:18px;
+    transition:opacity .3s;opacity:0;}
+  .msg.show{opacity:1;}
+  .msg.err{color:#ff6b81;}
+  .msg.ok{color:#3df5b0;}
+  .tip{margin-top:16px;text-align:center;font-size:11px;color:var(--txt-dim);line-height:1.7;}
+  .tip b{color:var(--cyan);}
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="brand">HZY <span>登录系统平台</span></div>
-    <div class="sub">HZY LOGIN PLATFORM</div>
+  <div class="aurora"><i></i><i></i><i></i></div>
+  <div class="grid"></div>
 
-    <div class="tabs">
-      <div class="tab active" onclick="switchTab('login')">登录</div>
-      <div class="tab" onclick="switchTab('register')">注册</div>
+  <div class="wrap">
+    <div class="brand-cap">
+      <div class="logo">H</div>
+      <div class="brand-txt">
+        <b>HZY <span>登录系统平台</span></b>
+        <small>SECURE ACCESS · 脚本管理终端</small>
+      </div>
     </div>
 
-    <!-- 登录表单 -->
-    <div id="loginBox">
+    <div class="card" data-mag="6" data-mag-scale="1.015">
+      <div class="title">请登录账号</div>
       <div class="field">
         <label>账号 ID</label>
-        <input id="loginId" placeholder="请输入账号ID" autocomplete="username">
+        <input class="cap-input" id="uid" placeholder="请输入账号ID" autocomplete="username">
       </div>
       <div class="field">
         <label>密码</label>
-        <input id="loginPw" type="password" placeholder="请输入密码" autocomplete="current-password">
+        <input class="cap-input" id="pw" type="password" placeholder="请输入密码" autocomplete="current-password">
       </div>
-      <button class="btn" onclick="doLogin()">登 录</button>
-      <div class="msg" id="loginMsg"></div>
+      <button class="btn" id="loginBtn" data-press>登 录</button>
+      <div class="msg" id="msg"></div>
+      <div class="tip">🔒 注册通道已关闭<br>账号仅由管理员在网页文件中配置 · <b>当前账号已过期将无法登录</b></div>
     </div>
-
-    <!-- 注册表单（关闭） -->
-    <div id="registerBox" class="hide">
-      <div class="msg err" style="margin-top:0;margin-bottom:16px;">
-        注册功能已关闭<br>账号仅由管理员在后台添加
-      </div>
-      <div class="field">
-        <label>账号 ID</label>
-        <input disabled placeholder="不可注册">
-      </div>
-      <div class="field">
-        <label>密码</label>
-        <input disabled type="password" placeholder="不可注册">
-      </div>
-      <button class="btn" disabled style="opacity:.4;cursor:not-allowed;">注册已关闭</button>
-    </div>
-
-    <div class="note">账号由管理员统一分配<br>如需账号请联系管理员</div>
   </div>
 
-  <!-- 账号数据：管理员在这里添加账号（ID + 密码） -->
-  <script>document.write('<script src="accounts.js?t='+Date.now()+'"><\/script>');</script>
-  <script>
-    function switchTab(t){
-      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-      if(t==='login'){
-        document.querySelector('.tab').classList.add('active');
-        loginBox.classList.remove('hide');
-        registerBox.classList.add('hide');
-      }else{
-        document.querySelectorAll('.tab')[1].classList.add('active');
-        registerBox.classList.remove('hide');
-        loginBox.classList.add('hide');
-      }
-    }
+<script src="accounts.js?t=20270101"></script>
+<script src="glass.js?t=20270101"></script>
+<script>
+const $ = id => document.getElementById(id);
+const msg = (t,ok=false)=>{const m=$('msg');m.textContent=t;m.className='msg show '+(ok?'ok':'err');};
 
-    function doLogin(){
-      const id = document.getElementById('loginId').value.trim();
-      const pw = document.getElementById('loginPw').value;
-      const msg = document.getElementById('loginMsg');
-      msg.className='msg';
-      if(!id||!pw){ msg.textContent='请输入账号和密码'; msg.classList.add('err'); return; }
-      // 从 accounts.js 里的 ACCOUNTS 校验
-      const acc = (window.ACCOUNTS||[]).find(a=>a.id===id && a.pw===pw);
-      if(acc){
-        // 记录当前登录态
-        localStorage.setItem('hzy_session', JSON.stringify({id:acc.id, name:acc.name||acc.id}));
-        msg.textContent='登录成功，正在跳转...'; msg.classList.add('ok');
-        setTimeout(()=>{ location.href='dashboard.html'; }, 600);
-      }else{
-        msg.textContent='账号或密码错误'; msg.classList.add('err');
-      }
-    }
-
-    // 回车登录
-    document.getElementById('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
-    // 已登录直接进面板
-    if(localStorage.getItem('hzy_session')){ /* 保留，可按需自动跳转 */ }
-  </script>
+function doLogin(){
+  const id=$('uid').value.trim(), pw=$('pw').value.trim();
+  if(!id||!pw){msg('请输入账号和密码');return;}
+  const acc=(window.ACCOUNTS||[]).find(a=>a.id===id||a.id===id.split('#')[0]);
+  if(!acc){msg('账号不存在');return;}
+  if(acc.expired || isExpired(acc)){msg('当前账号已过期，请联系管理员');return;}
+  if(acc.pw!==pw){msg('密码错误');return;}
+  msg('登录成功，正在进入…',true);
+  sessionStorage.setItem('hzy_user',acc.id);
+  setTimeout(()=>location.href='dashboard.html',600);
+}
+function isExpired(a){
+  if(!a.expireAt)return false;
+  const e=new Date(a.expireAt.replace(/-/g,'/'));
+  const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Shanghai'}));
+  return d>=e;
+}
+$('loginBtn').onclick=doLogin;
+['uid','pw'].forEach(k=>$(k).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();}));
+</script>
 </body>
 </html>
